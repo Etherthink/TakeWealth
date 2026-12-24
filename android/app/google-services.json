@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "525154067086",
+    "firebase_url": "https://take-wealth-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "take-wealth",
+    "storage_bucket": "take-wealth.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:525154067086:android:2ba0b20983ee50367e9fdf",
+        "android_client_info": {
+          "package_name": "com.takewealth.take_wealth"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "525154067086-bl6618ncdel9i6ebouss83igmpe99e54.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.takewealth.take_wealth",
+            "certificate_hash": "8eea9f898700007c56fb4b8f58697c79507d7b14"
+          }
+        },
+        {
+          "client_id": "525154067086-bfjnsqbg2l456ts05niu4f8gujg594h0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4UZURG1b2vHdnsy0FZVeddTCuvTR64FI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "525154067086-bfjnsqbg2l456ts05niu4f8gujg594h0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

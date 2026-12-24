@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "take-wealth",
+          "appId": "1:525154067086:android:2ba0b20983ee50367e9fdf",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "take-wealth",
+          "configurations": {
+            "android": "1:525154067086:android:2ba0b20983ee50367e9fdf"
+          }
+        }
+      }
+    }
+  }
+}
