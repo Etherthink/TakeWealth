@@ -12,8 +12,19 @@ class AkunFirebase implements LayananAkun {
 
   @override
   Stream<Akun?> pantau() => _auth.authStateChanges().map(
-    (user) => user == null ? null : Akun(uid: user.uid, email: user.email),
+    (user) => user == null
+        ? null
+        : Akun(uid: user.uid, email: user.email, provider: _provider(user)),
   );
+
+  ProviderAkun _provider(User user) {
+    final providerId = user.providerData.firstOrNull?.providerId;
+    return switch (providerId) {
+      'google.com' => ProviderAkun.google,
+      'github.com' => ProviderAkun.github,
+      _ => ProviderAkun.email,
+    };
+  }
 
   @override
   Future<void> masuk(String email, String kataSandi) => _jalankan(

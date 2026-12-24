@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../format.dart';
 import '../models/transaksi.dart';
+import 'form_transaksi_page.dart';
 import '../state/keuangan_state.dart';
 import '../widgets/keadaan_kosong.dart';
 import '../widgets/pilih_bulan.dart';
@@ -19,6 +20,23 @@ class TransaksiPage extends StatefulWidget {
 class _TransaksiPageState extends State<TransaksiPage> {
   /// Null berarti semua jenis ditampilkan.
   JenisTransaksi? _jenis;
+  final _pencarian = TextEditingController();
+  String _kataKunci = '';
+
+  @override
+  void dispose() {
+    _pencarian.dispose();
+    super.dispose();
+  }
+
+  List<Transaksi> _saring(List<Transaksi> transaksi) {
+    final kata = _kataKunci.trim().toLowerCase();
+    if (kata.isEmpty) return transaksi;
+    return transaksi.where((t) {
+      return t.kategori.label.toLowerCase().contains(kata) ||
+          t.catatan.toLowerCase().contains(kata);
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +48,29 @@ class _TransaksiPageState extends State<TransaksiPage> {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: PilihBulan(),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: TextField(
+              key: const Key('pencarian_transaksi'),
+              controller: _pencarian,
+              onChanged: (nilai) => setState(() => _kataKunci = nilai),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Cari kategori atau catatan',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _kataKunci.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Hapus pencarian',
+                        onPressed: () {
+                          _pencarian.clear();
+                          setState(() => _kataKunci = '');
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+            ),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -51,8 +92,10 @@ class _TransaksiPageState extends State<TransaksiPage> {
           const Divider(),
           Expanded(
             child: Consumer<KeuanganState>(
-              builder: (_, keuangan, _) =>
-                  _Daftar(keuangan.transaksiBulan(_jenis)),
+              builder: (_, keuangan, _) => _Daftar(
+                _saring(keuangan.transaksiBulan(_jenis)),
+                mencari: _kataKunci.trim().isNotEmpty,
+              ),
             ),
           ),
         ],
@@ -62,17 +105,27 @@ class _TransaksiPageState extends State<TransaksiPage> {
 }
 
 class _Daftar extends StatelessWidget {
-  const _Daftar(this.items);
+  const _Daftar(this.items, {required this.mencari});
 
   final List<Transaksi> items;
+  final bool mencari;
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const KeadaanKosong(
+      return KeadaanKosong(
         ikon: Icons.receipt_long_outlined,
-        judul: 'Belum ada transaksi',
-        pesan: 'Tekan Catat untuk menambahkan, atau pilih bulan lain.',
+        judul: mencari ? 'Transaksi tidak ditemukan' : 'Belum ada transaksi',
+        pesan: mencari
+            ? 'Coba kata kunci lain, jenis lain, atau pilih bulan lain.'
+            : 'Tekan Catat untuk menambahkan, atau pilih bulan lain.',
+        aksi: mencari
+            ? null
+            : FilledButton.icon(
+                onPressed: () => bukaFormTransaksi(context),
+                icon: const Icon(Icons.add),
+                label: const Text('Catat transaksi pertama'),
+              ),
       );
     }
     final tema = Theme.of(context);

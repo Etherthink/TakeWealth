@@ -13,6 +13,7 @@ import '../widgets/jumlah_muat.dart';
 import '../widgets/panel.dart';
 import '../widgets/pilih_bulan.dart';
 import '../widgets/transaksi_tile.dart';
+import 'form_transaksi_page.dart';
 
 class BerandaPage extends StatelessWidget {
   const BerandaPage({
@@ -40,9 +41,15 @@ class BerandaPage extends StatelessWidget {
         // Ruang di bawah supaya isi terakhir tidak tertutup tombol Catat.
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
         children: [
-          if (keuangan.kosong)
-            const JudulDuaBaris('Belum ada catatan,', 'mulai dari hari ini.')
-          else
+          if (keuangan.kosong) ...[
+            const JudulDuaBaris('Belum ada catatan,', 'mulai dari hari ini.'),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => bukaFormTransaksi(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Catat transaksi pertama'),
+            ),
+          ] else
             _Saldo(saldo: keuangan.saldo),
           const SizedBox(height: 20),
           for (final p in keuangan.pemakaian)
@@ -173,7 +180,12 @@ class _ArusBulan extends StatelessWidget {
     final masuk = keuangan.totalBulan(JenisTransaksi.pemasukan);
     final keluar = keuangan.totalBulan(JenisTransaksi.pengeluaran);
 
-    Widget kolom(String label, String nilai, [Color? warna]) => Expanded(
+    Widget kolom(
+      String label,
+      String nilai,
+      JenisTransaksi jenis, [
+      Color? warna,
+    ]) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -191,6 +203,13 @@ class _ArusBulan extends StatelessWidget {
               style: tema.textTheme.titleLarge?.copyWith(color: warna),
             ),
           ),
+          const SizedBox(height: 4),
+          Text(
+            _teksPerubahan(keuangan, jenis),
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: _warnaPerubahan(keuangan, jenis, tema),
+            ),
+          ),
         ],
       ),
     );
@@ -198,12 +217,52 @@ class _ArusBulan extends StatelessWidget {
     return Panel(
       child: Row(
         children: [
-          kolom('Pemasukan', rupiah(masuk), warnaMasuk(context)),
+          kolom(
+            'Pemasukan',
+            rupiah(masuk),
+            JenisTransaksi.pemasukan,
+            warnaMasuk(context),
+          ),
           const SizedBox(width: 16),
-          kolom('Pengeluaran', rupiah(keluar)),
+          kolom('Pengeluaran', rupiah(keluar), JenisTransaksi.pengeluaran),
         ],
       ),
     );
+  }
+
+  String _teksPerubahan(KeuanganState keuangan, JenisTransaksi jenis) {
+    final sekarang = keuangan.totalBulan(jenis);
+    final persen = keuangan.perubahanPersen(jenis);
+    if (persen == null) {
+      if (sekarang == 0) return 'Tidak ada perubahan';
+      return 'Baru dibanding bulan lalu';
+    }
+    final nilai = persen.round().abs();
+    final arah = persen > 0
+        ? 'naik'
+        : persen < 0
+        ? 'turun'
+        : 'tetap';
+    return persen == 0
+        ? 'Tetap dari bulan lalu'
+        : '$arah $nilai% dari bulan lalu';
+  }
+
+  Color? _warnaPerubahan(
+    KeuanganState keuangan,
+    JenisTransaksi jenis,
+    ThemeData tema,
+  ) {
+    final persen = keuangan.perubahanPersen(jenis);
+    if (persen == null || persen == 0) {
+      return tema.colorScheme.onSurfaceVariant;
+    }
+    final baik = jenis == JenisTransaksi.pemasukan ? persen > 0 : persen < 0;
+    return baik
+        ? tema.brightness == Brightness.light
+              ? Warna.hijauTua
+              : Warna.mint
+        : tema.colorScheme.error;
   }
 }
 

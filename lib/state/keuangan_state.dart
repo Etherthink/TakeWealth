@@ -74,6 +74,21 @@ class KeuanganState extends ChangeNotifier {
   int totalBulan(JenisTransaksi jenis) =>
       transaksiBulan(jenis).fold(0, (n, t) => n + t.jumlah);
 
+  /// Total jenis transaksi pada bulan sebelumnya.
+  int totalBulanSebelumnya(JenisTransaksi jenis) {
+    final bulanLalu = DateTime(_bulan.year, _bulan.month - 1);
+    return _transaksi.values
+        .where((t) => _samaBulan(t.tanggal, bulanLalu) && t.jenis == jenis)
+        .fold(0, (n, t) => n + t.jumlah);
+  }
+
+  /// Persentase perubahan terhadap bulan lalu. Null jika bulan lalu nol.
+  double? perubahanPersen(JenisTransaksi jenis) {
+    final lalu = totalBulanSebelumnya(jenis);
+    if (lalu == 0) return null;
+    return (totalBulan(jenis) - lalu) * 100 / lalu;
+  }
+
   /// Pengeluaran bulan ini per kategori, dari yang terbesar.
   List<(Kategori, int)> get pengeluaranPerKategori {
     final hasil = <Kategori, int>{};

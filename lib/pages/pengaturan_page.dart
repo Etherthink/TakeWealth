@@ -33,7 +33,17 @@ class PengaturanPage extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.person_outline),
                   title: const Text('Masuk sebagai'),
-                  subtitle: Text(context.watch<AkunState>().akun?.email ?? ''),
+                  subtitle: Builder(
+                    builder: (context) {
+                      final akun = context.watch<AkunState>().akun;
+                      final email = akun?.email;
+                      return Text(
+                        email == null || email.isEmpty
+                            ? 'Masuk dengan ${akun?.provider.label ?? 'Email'}'
+                            : '$email • ${akun?.provider.label}',
+                      );
+                    },
+                  ),
                 ),
                 const Divider(),
                 ListTile(

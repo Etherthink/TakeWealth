@@ -37,6 +37,17 @@ void main() {
     expect(state.transaksiBulan(JenisTransaksi.pengeluaran), isEmpty);
   });
 
+  test('perubahan bulanan dihitung dari bulan sebelumnya', () async {
+    await catat(1000000, Kategori.kiriman, DateTime(2026, 11, 30));
+    await catat(200000, Kategori.makan, DateTime(2026, 11, 30));
+    await catat(1500000, Kategori.kiriman, DateTime(2026, 12, 1));
+    await catat(100000, Kategori.makan, DateTime(2026, 12, 2));
+
+    expect(state.totalBulanSebelumnya(JenisTransaksi.pemasukan), 1000000);
+    expect(state.perubahanPersen(JenisTransaksi.pemasukan), 50);
+    expect(state.perubahanPersen(JenisTransaksi.pengeluaran), -50);
+  });
+
   test('bulan yang belum tiba tidak bisa dibuka', () {
     state.geserBulan(1);
     expect(state.bulan, DateTime(2026, 12));

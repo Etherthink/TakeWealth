@@ -48,6 +48,17 @@ void main() {
     expect(find.text('Belum ada transaksi'), findsOneWidget);
   });
 
+  testWidgets('empty state membuka formulir pencatatan', (tester) async {
+    await bukaAplikasi(tester);
+    await tekan(tester, find.text('Catat transaksi pertama'));
+    expect(find.byType(FormTransaksiPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await bukaTab(tester, 'Transaksi');
+    await tekan(tester, find.text('Catat transaksi pertama'));
+    expect(find.byType(FormTransaksiPage), findsOneWidget);
+  });
+
   testWidgets('kategori dikosongkan saat jenis transaksi berganti', (
     tester,
   ) async {
@@ -89,6 +100,41 @@ void main() {
     await tester.tap(find.byTooltip('Bulan sebelumnya'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada transaksi'), findsOneWidget);
+  });
+
+  testWidgets('transaksi bisa dicari berdasarkan kategori atau catatan', (
+    tester,
+  ) async {
+    await bukaAplikasi(tester);
+    final keuangan = keuanganAktif(tester);
+    final kini = DateTime.now();
+    await keuangan.simpanTransaksi(
+      jumlah: 1000,
+      kategori: Kategori.makan,
+      tanggal: kini,
+      catatan: 'Ayam geprek',
+    );
+    await keuangan.simpanTransaksi(
+      jumlah: 2000,
+      kategori: Kategori.kos,
+      tanggal: kini,
+      catatan: 'Bayar kos',
+    );
+    await bukaTab(tester, 'Transaksi');
+
+    await isi(tester, 'pencarian_transaksi', 'ayam');
+    await tester.pump();
+    expect(find.text('Makan dan minum'), findsOneWidget);
+    expect(find.text('Kos dan listrik'), findsNothing);
+
+    await isi(tester, 'pencarian_transaksi', 'kos');
+    await tester.pump();
+    expect(find.text('Makan dan minum'), findsNothing);
+    expect(find.text('Kos dan listrik'), findsOneWidget);
+
+    await isi(tester, 'pencarian_transaksi', 'tidak ada');
+    await tester.pump();
+    expect(find.text('Transaksi tidak ditemukan'), findsOneWidget);
   });
 
   testWidgets('saldo bisa disembunyikan', (tester) async {

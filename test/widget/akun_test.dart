@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:take_wealth/models/transaksi.dart';
+import 'package:take_wealth/models/akun.dart';
 import 'package:take_wealth/pages/masuk_page.dart';
 import 'package:take_wealth/pages/utama_page.dart';
 
@@ -31,7 +32,7 @@ void main() {
     await _daftar(tester, 'Farhan@kampus.ac.id');
     expect(find.byType(UtamaPage), findsOneWidget);
     await bukaTab(tester, 'Pengaturan');
-    expect(find.text('farhan@kampus.ac.id'), findsOneWidget);
+    expect(find.text('farhan@kampus.ac.id • Email'), findsOneWidget);
     await _keluar(tester);
     expect(find.byType(MasukPage), findsOneWidget);
 
@@ -105,5 +106,18 @@ void main() {
     await tekan(tester, find.text('Mode gelap'));
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('provider akun ditampilkan di Pengaturan', (tester) async {
+    await bukaAplikasi(
+      tester,
+      akun: const Akun(
+        uid: 'google',
+        email: 'user@gmail.com',
+        provider: ProviderAkun.google,
+      ),
+    );
+    await bukaTab(tester, 'Pengaturan');
+    expect(find.text('user@gmail.com • Google'), findsOneWidget);
   });
 }

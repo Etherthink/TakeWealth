@@ -152,6 +152,42 @@ class _MasukPageState extends State<MasukPage> {
                         ),
                       ],
                       const SizedBox(height: 32),
+                      OutlinedButton.icon(
+                        key: const Key('masuk_google'),
+                        onPressed: _memproses
+                            ? null
+                            : () => _kirimSosial(
+                                context.read<AkunState>().masukGoogle,
+                              ),
+                        icon: const FaIcon(FontAwesomeIcons.google, size: 20),
+                        label: const Text('Masuk dengan Google'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const Key('masuk_github'),
+                        onPressed: _memproses
+                            ? null
+                            : () => _kirimSosial(
+                                context.read<AkunState>().masukGitHub,
+                              ),
+                        icon: const FaIcon(FontAwesomeIcons.github, size: 22),
+                        label: const Text('Masuk dengan GitHub'),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'atau dengan email',
+                              style: tema.textTheme.bodySmall,
+                            ),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
                       TextFormField(
                         key: const Key('email'),
                         controller: _email,
@@ -239,42 +275,6 @@ class _MasukPageState extends State<MasukPage> {
                                 ),
                               )
                             : Text(_modeDaftar ? 'Daftar' : 'Masuk'),
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              'atau',
-                              style: tema.textTheme.bodySmall,
-                            ),
-                          ),
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      OutlinedButton.icon(
-                        key: const Key('masuk_google'),
-                        onPressed: _memproses
-                            ? null
-                            : () => _kirimSosial(
-                                context.read<AkunState>().masukGoogle,
-                              ),
-                        icon: const FaIcon(FontAwesomeIcons.google, size: 20),
-                        label: const Text('Masuk dengan Google'),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        key: const Key('masuk_github'),
-                        onPressed: _memproses
-                            ? null
-                            : () => _kirimSosial(
-                                context.read<AkunState>().masukGitHub,
-                              ),
-                        icon: const FaIcon(FontAwesomeIcons.github, size: 22),
-                        label: const Text('Masuk dengan GitHub'),
                       ),
                       const SizedBox(height: 12),
                       TextButton(
