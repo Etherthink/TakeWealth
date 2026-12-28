@@ -60,6 +60,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   integration_test:
     sdk: flutter
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -90,3 +91,18 @@ flutter_launcher_icons:
   android: true
   image_path: "assets/icon-tw.png"
   min_sdk_android: 21
+
+# Setelah mengubah bagian ini, jalankan: dart run flutter_native_splash:create
+flutter_native_splash:
+  android: true
+  ios: false
+  web: false
+  color: "#F5F1E9"
+  color_dark: "#171613"
+  image: assets/splash-tw.png
+  # Android 12 ke atas memotong gambar menjadi lingkaran, jadi logo diletakkan
+  # di tengah gambar 1152 x 1152 supaya tidak terpotong.
+  android_12:
+    color: "#F5F1E9"
+    color_dark: "#171613"
+    image: assets/splash-tw.png
