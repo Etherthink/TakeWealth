@@ -130,7 +130,7 @@ class KeuanganSqlite implements PenyimpananKeuangan {
       );
       final dihapus = await txn.query(
         'transaksi',
-        columns: ['id'],
+        columns: ['id', 'diperbarui_pada'],
         where: 'uid = ? AND sinkron = ?',
         whereArgs: [uid, _perluHapus],
       );
@@ -141,7 +141,12 @@ class KeuanganSqlite implements PenyimpananKeuangan {
       );
       return (
         transaksi: [for (final b in transaksi) Transaksi.fromMap(b)],
-        dihapus: [for (final b in dihapus) b['id']! as String],
+        dihapus: {
+          for (final b in dihapus)
+            b['id']! as String: DateTime.fromMillisecondsSinceEpoch(
+              (b['diperbarui_pada']! as num).toInt(),
+            ),
+        },
         anggaran: [for (final b in anggaran) Anggaran.fromMap(b)],
       );
     });

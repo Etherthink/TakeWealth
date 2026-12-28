@@ -9,7 +9,7 @@ class KeuanganSementara implements PenyimpananKeuangan {
   final Map<String, Anggaran> _anggaran = {};
   final Set<String> _drafTransaksi = {};
   final Set<String> _drafAnggaran = {};
-  final Set<String> _dihapus = {};
+  final Map<String, DateTime> _dihapus = {};
 
   void _periksa() {
     if (gagal) throw Exception('uji');
@@ -42,7 +42,7 @@ class KeuanganSementara implements PenyimpananKeuangan {
     _periksa();
     _transaksi.remove('$uid/$id');
     _drafTransaksi.remove('$uid/$id');
-    _dihapus.add('$uid/$id');
+    _dihapus['$uid/$id'] = DateTime.now();
   }
 
   @override
@@ -58,10 +58,10 @@ class KeuanganSementara implements PenyimpananKeuangan {
       for (final k in _drafTransaksi)
         if (k.startsWith('$uid/')) _transaksi[k]!,
     ],
-    dihapus: [
-      for (final k in _dihapus)
-        if (k.startsWith('$uid/')) k.substring(uid.length + 1),
-    ],
+    dihapus: {
+      for (final MapEntry(key: k, :value) in _dihapus.entries)
+        if (k.startsWith('$uid/')) k.substring(uid.length + 1): value,
+    },
     anggaran: [
       for (final k in _drafAnggaran)
         if (k.startsWith('$uid/')) _anggaran[k]!,
@@ -92,7 +92,9 @@ class KeuanganSementara implements PenyimpananKeuangan {
     );
     for (final t in cloud) {
       final kunci = '$uid/${t.id}';
-      if (_drafTransaksi.contains(kunci) || _dihapus.contains(kunci)) continue;
+      if (_drafTransaksi.contains(kunci) || _dihapus.containsKey(kunci)) {
+        continue;
+      }
       _transaksi[kunci] = _tersinkron(t);
     }
   }

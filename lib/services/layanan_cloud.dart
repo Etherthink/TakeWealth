@@ -8,9 +8,11 @@ abstract interface class LayananCloud {
   Stream<List<Transaksi>> pantauTransaksi(String uid);
   Stream<List<Anggaran>> pantauAnggaran(String uid);
 
-  Future<void> simpanTransaksi(String uid, Transaksi transaksi);
-  Future<void> hapusTransaksi(String uid, String id);
-  Future<void> simpanAnggaran(String uid, Anggaran anggaran);
+  /// Menulis ke cloud, kecuali cloud sudah punya versi yang lebih baru dari HP
+  /// lain. Hasilnya false jika versi cloud yang dipertahankan.
+  Future<bool> simpanTransaksi(String uid, Transaksi transaksi);
+  Future<bool> hapusTransaksi(String uid, String id, DateTime dihapusPada);
+  Future<bool> simpanAnggaran(String uid, Anggaran anggaran);
 }
 
 /// Kegagalan cloud dengan pesan yang siap ditampilkan ke pengguna.

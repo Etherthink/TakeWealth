@@ -1,10 +1,11 @@
 import '../models/anggaran.dart';
 import '../models/transaksi.dart';
 
-/// Perubahan di HP yang belum terkirim ke Firestore.
+/// Perubahan di HP yang belum terkirim ke Firestore. [dihapus] berisi ID
+/// transaksi dan waktu penghapusannya.
 typedef Draf = ({
   List<Transaksi> transaksi,
-  List<String> dihapus,
+  Map<String, DateTime> dihapus,
   List<Anggaran> anggaran,
 });
 
