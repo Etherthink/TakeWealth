@@ -53,11 +53,16 @@ Future<bool> _siapkanFirebase() async {
   final FirebaseOptions opsi;
   try {
     opsi = DefaultFirebaseOptions.currentPlatform;
+    await Firebase.initializeApp(options: opsi);
+    return true;
   } on UnsupportedError {
     return false;
+  } catch (e) {
+    // Konfigurasi yang rusak atau plugin gagal dimuat: aplikasi tetap dibuka
+    // dalam mode coba daripada layar putih.
+    debugPrint('Firebase gagal disiapkan: $e');
+    return false;
   }
-  await Firebase.initializeApp(options: opsi);
-  return true;
 }
 
 /// Mengirim kejadian setiap kali HP kembali terhubung ke jaringan.

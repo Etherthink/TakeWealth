@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/akun.dart';
@@ -58,7 +59,19 @@ class AkunFirebase implements LayananAkun {
   });
 
   @override
-  Future<void> keluar() => _auth.signOut();
+  Future<void> keluar() async {
+    try {
+      // Akhiri juga sesi Google agar pemilih akun muncul lagi saat masuk
+      // berikutnya. Kegagalan di sini tidak boleh menggagalkan logout Firebase.
+      if (_googleSiap != null) {
+        await _googleSiap;
+        await GoogleSignIn.instance.signOut();
+      }
+    } catch (e) {
+      debugPrint('Logout Google dilewati: $e');
+    }
+    await _auth.signOut();
+  }
 
   Future<void> _jalankan(Future<void> Function() aksi) async {
     try {
@@ -66,10 +79,28 @@ class AkunFirebase implements LayananAkun {
     } on FirebaseAuthException catch (e) {
       throw GalatAkun(pesanGalat(e.code));
     } on GoogleSignInException catch (e) {
+      // Deskripsi ikut dicatat karena kode "canceled" di Android sering
+      // sebenarnya berasal dari salah konfigurasi SHA-1 atau client ID.
+      debugPrint(
+        'Login Google gagal: ${e.code.name} ${e.description ?? ''}',
+      );
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const GalatAkun('Login Google dibatalkan.');
       }
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
+        throw const GalatAkun(
+          'Login Google belum diatur dengan benar. Periksa SHA-1 aplikasi '
+          'di Firebase Console.',
+        );
+      }
       throw const GalatAkun('Login Google gagal. Coba lagi.');
+    } on GalatAkun {
+      rethrow;
+    } catch (e, s) {
+      // Galat tak terduga (misalnya kanal plugin atau browser gagal dibuka)
+      // tetap diterjemahkan supaya tombol login tidak macet.
+      debugPrint('Login gagal: $e\n$s');
+      throw const GalatAkun('Login gagal. Periksa koneksi lalu coba lagi.');
     }
   }
 }
@@ -91,7 +122,9 @@ String pesanGalat(String kode) => switch (kode) {
   'operation-not-allowed' =>
     'Login email belum diaktifkan di Firebase Console.',
   'cancelled-popup-request' ||
+  'web-context-cancelled' ||
   'popup-closed-by-user' ||
   'user-cancelled' => 'Login dibatalkan.',
+  'web-context-already-presented' => 'Login sedang berjalan. Selesaikan dulu.',
   _ => 'Terjadi kesalahan ($kode). Coba lagi.',
 };

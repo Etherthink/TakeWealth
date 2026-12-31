@@ -1,0 +1,15 @@
+# Salin berkas ini menjadi android/key.properties, lalu isi nilainya.
+# Jangan pernah meng-commit key.properties atau berkas keystore.
+#
+# Buat keystore sekali saja:
+#   keytool -genkeypair -v -keystore "$env:USERPROFILE\upload-keystore.jks" ^
+#     -alias upload -keyalg RSA -keysize 2048 -validity 10000
+#
+# Lalu ambil SHA-1 untuk didaftarkan di Firebase Console:
+#   keytool -list -v -keystore "$env:USERPROFILE\upload-keystore.jks" -alias upload
+storePassword=GANTI_DENGAN_SANDI_KEYSTORE
+keyPassword=GANTI_DENGAN_SANDI_KEY
+keyAlias=upload
+# Path absolut ke berkas .jks, misalnya C:/Users/namamu/upload-keystore.jks
+# atau relatif terhadap folder android/app, misalnya upload-keystore.jks
+storeFile=C:/Users/namamu/upload-keystore.jks

@@ -23,6 +23,22 @@
           }
         },
         {
+          "client_id": "525154067086-haqvslaktfjtbvtds27d2ocvcuggv6le.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.takewealth.take_wealth",
+            "certificate_hash": "4dc18e0b5bc2e87b75fff6bfefd4a9d87282d9de"
+          }
+        },
+        {
+          "client_id": "525154067086-hjf6to74vvs79bg3uv1asmuvonmg6n7u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.takewealth.take_wealth",
+            "certificate_hash": "c00b186da683668c4f360c004eccd1165220745a"
+          }
+        },
+        {
           "client_id": "525154067086-bfjnsqbg2l456ts05niu4f8gujg594h0.apps.googleusercontent.com",
           "client_type": 3
         }
