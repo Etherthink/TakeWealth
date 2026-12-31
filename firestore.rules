@@ -14,6 +14,13 @@ service cloud.firestore {
         && request.resource.data.jenis in ['pemasukan', 'pengeluaran'];
     }
 
+    // Token FCM setiap HP, dipakai untuk mengirim notifikasi.
+    match /users/{uid}/token/{id} {
+      allow read, delete: if pemilik(uid);
+      allow create, update: if pemilik(uid)
+        && request.resource.data.token == id;
+    }
+
     match /users/{uid}/anggaran/{id} {
       allow read, delete: if pemilik(uid);
       allow create, update: if pemilik(uid)

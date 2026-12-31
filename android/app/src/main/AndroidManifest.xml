@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Dipakai oleh Firebase, API kurs, dan pemeriksaan koneksi. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Izin notifikasi, diminta saat pengingat dinyalakan (Android 13+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Take Wealth"
         android:name="${applicationName}"
@@ -27,6 +29,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Ikon dan warna notifikasi FCM saat aplikasi di latar belakang
+             atau tertutup. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notifikasi" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notifikasi" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

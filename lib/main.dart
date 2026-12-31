@@ -14,9 +14,12 @@ import 'services/kurs_api.dart';
 import 'services/kurs_repository.dart';
 import 'services/layanan_akun.dart';
 import 'services/layanan_cloud.dart';
+import 'services/layanan_notifikasi.dart';
 import 'services/masukan_api.dart';
+import 'services/notifikasi_fcm.dart';
 import 'state/akun_state.dart';
 import 'state/keuangan_state.dart';
+import 'state/pengingat_state.dart';
 import 'state/sinkron_state.dart';
 import 'state/tampilan_state.dart';
 import 'storage/basis_data.dart';
@@ -42,6 +45,7 @@ Future<void> main() async {
       kurs: KursRepository(KursApi(client), CacheKursSqlite()),
       cloud: adaFirebase ? CloudFirestoreLayanan() : null,
       online: _saatOnline(),
+      notifikasi: adaFirebase ? NotifikasiFcm() : null,
       masukan: MasukanApi(client),
     ),
   );
@@ -80,6 +84,7 @@ class TakeWealthApp extends StatelessWidget {
     required this.masukan,
     this.cloud,
     this.online,
+    this.notifikasi,
   });
 
   final LayananAkun layananAkun;
@@ -91,6 +96,7 @@ class TakeWealthApp extends StatelessWidget {
   /// Null jika Firebase belum disambungkan.
   final LayananCloud? cloud;
   final Stream<void>? online;
+  final LayananNotifikasi? notifikasi;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +108,7 @@ class TakeWealthApp extends StatelessWidget {
         Provider.value(value: kurs),
         Provider.value(value: masukan),
         Provider.value(value: cloud),
+        Provider.value(value: notifikasi),
       ],
       child: Selector<AkunState, String?>(
         selector: (_, state) => state.akun?.uid,
@@ -123,6 +130,12 @@ class TakeWealthApp extends StatelessWidget {
                 context.read<KeuanganState>(),
                 online: online,
               ),
+            ),
+            // Dibuat langsung, supaya token terbaru tersimpan setiap aplikasi
+            // dibuka.
+            ChangeNotifierProvider(
+              lazy: false,
+              create: (_) => PengingatState(preferensi, notifikasi, uid),
             ),
           ],
           child: Selector<TampilanState, bool>(

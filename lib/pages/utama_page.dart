@@ -1,5 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../services/layanan_notifikasi.dart';
 import 'anggaran_page.dart';
 import 'beranda_page.dart';
 import 'form_transaksi_page.dart';
@@ -18,6 +22,45 @@ class UtamaPage extends StatefulWidget {
 class _UtamaPageState extends State<UtamaPage> {
   // Tab aktif hanya dipakai widget ini, jadi setState sudah cukup.
   int _indeks = 0;
+  final List<StreamSubscription<void>> _langganan = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final notifikasi = context.read<LayananNotifikasi?>();
+    if (notifikasi == null) return;
+    _langganan.addAll([
+      notifikasi.pesanMasuk.listen(_tampilkanPesan),
+      notifikasi.diketuk.listen((_) => _catat()),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    for (final l in _langganan) {
+      l.cancel();
+    }
+    super.dispose();
+  }
+
+  void _catat() {
+    if (mounted) bukaFormTransaksi(context);
+  }
+
+  /// Android tidak menampilkan notifikasi FCM saat aplikasi sedang terbuka,
+  /// jadi isinya ditampilkan di dalam aplikasi.
+  void _tampilkanPesan(PesanNotifikasi pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          [pesan.judul, pesan.isi].where((t) => t.isNotEmpty).join('\n'),
+        ),
+        duration: const Duration(seconds: 8),
+        persist: false,
+        action: SnackBarAction(label: 'Catat', onPressed: _catat),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

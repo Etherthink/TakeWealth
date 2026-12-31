@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../state/akun_state.dart';
+import '../state/pengingat_state.dart';
 import '../state/sinkron_state.dart';
 import '../state/tampilan_state.dart';
 import '../widgets/panel.dart';
@@ -99,6 +100,10 @@ class PengaturanPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
+          Text('Notifikasi', style: teks.titleLarge),
+          const SizedBox(height: 14),
+          const Panel(padding: EdgeInsets.zero, child: _SakelarPengingat()),
+          const SizedBox(height: 32),
           Text('Bantuan', style: teks.titleLarge),
           const SizedBox(height: 14),
           Panel(
@@ -115,6 +120,36 @@ class PengaturanPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SakelarPengingat extends StatelessWidget {
+  const _SakelarPengingat();
+
+  @override
+  Widget build(BuildContext context) {
+    final pengingat = context.watch<PengingatState>();
+    return SwitchListTile(
+      secondary: const Icon(Icons.notifications_outlined),
+      title: const Text('Pengingat mencatat'),
+      subtitle: Text(
+        !pengingat.tersedia
+            ? 'Firebase belum disambungkan'
+            : pengingat.proses
+            ? 'Sedang menyimpan...'
+            : 'Notifikasi untuk mencatat pengeluaran hari ini',
+      ),
+      value: pengingat.aktif,
+      onChanged: !pengingat.tersedia || pengingat.proses
+          ? null
+          : (nilai) async {
+              final pesan = ScaffoldMessenger.of(context);
+              final galat = await context.read<PengingatState>().atur(nilai);
+              if (galat != null) {
+                pesan.showSnackBar(SnackBar(content: Text(galat)));
+              }
+            },
     );
   }
 }

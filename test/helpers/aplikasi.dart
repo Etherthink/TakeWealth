@@ -11,6 +11,7 @@ import 'package:take_wealth/services/akun_sementara.dart';
 import 'package:take_wealth/services/kurs_api.dart';
 import 'package:take_wealth/services/kurs_repository.dart';
 import 'package:take_wealth/services/layanan_cloud.dart';
+import 'package:take_wealth/services/layanan_notifikasi.dart';
 import 'package:take_wealth/services/masukan_api.dart';
 import 'package:take_wealth/state/keuangan_state.dart';
 import 'package:take_wealth/storage/penyimpanan_keuangan.dart';
@@ -27,6 +28,7 @@ Future<void> bukaAplikasi(
   PenyimpananKeuangan? penyimpanan,
   http.Client? client,
   LayananCloud? cloud,
+  LayananNotifikasi? notifikasi,
 }) async {
   final server =
       client ?? MockClient((_) async => http.Response(jawabanKurs, 200));
@@ -37,6 +39,7 @@ Future<void> bukaAplikasi(
       penyimpanan: penyimpanan ?? KeuanganSementara(),
       kurs: KursRepository(KursApi(server), CacheKursSementara()),
       cloud: cloud,
+      notifikasi: notifikasi,
       masukan: MasukanApi(server),
     ),
   );
