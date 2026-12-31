@@ -125,7 +125,7 @@ void main() {
 
       await penyimpanan.hapusTransaksi('a', 't1');
       expect(await penyimpanan.muatTransaksi('a'), isEmpty);
-      expect((await penyimpanan.ambilDraf('a')).dihapus, ['t1']);
+      expect((await penyimpanan.ambilDraf('a')).dihapus.keys, ['t1']);
 
       // Data akun lain tidak ikut terhapus.
       await penyimpanan.simpanTransaksi('b', _transaksi('t1', 7000));
@@ -166,7 +166,7 @@ void main() {
     // Penanda hapus yang lebih baru dipertahankan; yang lebih lama kalah.
     await penyimpanan.hapusTransaksi('a', 't1');
     await penyimpanan.terapkanTransaksi('a', [cloudLebihBaru]);
-    expect((await penyimpanan.ambilDraf('a')).dihapus, ['t1']);
+    expect((await penyimpanan.ambilDraf('a')).dihapus.keys, ['t1']);
 
     final cloudSesudahHapus = _transaksi('t1', 8000, waktu: 9999999999999);
     await penyimpanan.terapkanTransaksi('a', [cloudSesudahHapus]);
@@ -284,6 +284,83 @@ void main() {
       );
     },
   );
+
+  group('data yang sama diubah di dua HP', () {
+    late CloudSementara cloud;
+
+    Future<SinkronState> mulai() async {
+      final keuangan = KeuanganState(penyimpanan, 'uji');
+      final sinkron = SinkronState(penyimpanan, cloud, 'uji', keuangan);
+      addTearDown(sinkron.dispose);
+      for (var i = 0; i < 200 && (sinkron.berjalan || !keuangan.siap); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      return sinkron;
+    }
+
+    setUp(() => cloud = CloudSementara());
+
+    test('draf lama tidak menimpa data cloud yang lebih baru', () async {
+      await penyimpanan.simpanTransaksi(
+        'uji',
+        _transaksi('t1', 10000, waktu: 100),
+      );
+      await penyimpanan.simpanAnggaran(
+        'uji',
+        _anggaran('2026-12', null, 500000, waktu: 100),
+      );
+      cloud.transaksi['t1'] = _transaksi('t1', 25000, waktu: 200);
+      cloud.anggaran['2026-12_total'] = _anggaran(
+        '2026-12',
+        null,
+        900000,
+        waktu: 200,
+      );
+
+      final sinkron = await mulai();
+      expect(cloud.transaksi['t1']!.jumlah, 25000);
+      expect(cloud.anggaran['2026-12_total']!.batas, 900000);
+      expect((await penyimpanan.muatTransaksi('uji')).single.jumlah, 25000);
+      expect((await penyimpanan.muatAnggaran('uji')).single.batas, 900000);
+      expect(sinkron.jumlahDraf, 0);
+    });
+
+    test('draf yang lebih baru tetap terkirim', () async {
+      await penyimpanan.simpanTransaksi(
+        'uji',
+        _transaksi('t1', 10000, waktu: 300),
+      );
+      cloud.transaksi['t1'] = _transaksi('t1', 25000, waktu: 200);
+      final sinkron = await mulai();
+      expect(cloud.transaksi['t1']!.jumlah, 10000);
+      expect(sinkron.jumlahDraf, 0);
+    });
+
+    test('cloud yang berubah sebelum kabarnya sampai tidak tertimpa', () async {
+      final sinkron = await mulai();
+      // HP lain sudah menulis, tetapi HP ini belum menerima perubahannya.
+      cloud.transaksi['t1'] = _transaksi('t1', 25000, waktu: 200);
+      cloud.transaksi['t2'] = _transaksi('t2', 7000, waktu: 9999999999999);
+      await penyimpanan.simpanTransaksi(
+        'uji',
+        _transaksi('t1', 10000, waktu: 100),
+      );
+      await penyimpanan.simpanTransaksi('uji', _transaksi('t2', 5000));
+      await penyimpanan.hapusTransaksi('uji', 't2');
+      await sinkron.sinkronkan();
+      expect(cloud.transaksi['t1']!.jumlah, 25000);
+      expect(cloud.transaksi['t2']!.jumlah, 7000);
+      expect(sinkron.jumlahDraf, 2);
+
+      cloud.kabarkan();
+      for (var i = 0; i < 200 && sinkron.jumlahDraf > 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      final isi = await penyimpanan.muatTransaksi('uji');
+      expect({for (final t in isi) t.id: t.jumlah}, {'t1': 25000, 't2': 7000});
+      expect(sinkron.jumlahDraf, 0);
+    });
+  });
 
   test('database lokal bisa dibuka lewat factory global di desktop', () async {
     if (!Platform.isWindows && !Platform.isLinux) return;

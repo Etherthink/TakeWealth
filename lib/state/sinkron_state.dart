@@ -65,7 +65,7 @@ class SinkronState extends ChangeNotifier {
   /// Waktu terakhir semua draf berhasil terkirim.
   DateTime? get terakhir => _terakhir;
 
-  /// Mengirim draf, lalu menerapkan data cloud. Panggilan yang datang saat
+  /// Menerapkan data cloud, lalu mengirim draf yang tersisa. Panggilan yang datang saat
   /// proses masih berjalan digabung menjadi satu putaran berikutnya.
   Future<void> sinkronkan() async {
     if (_berjalan) {
@@ -92,9 +92,10 @@ class SinkronState extends ChangeNotifier {
   Future<void> _satuPutaran() async {
     final uid = _uid!;
     final cloud = _cloud;
-    final draf = await _penyimpanan.ambilDraf(uid);
-    _hitung(draf);
-    if (cloud == null) return;
+    if (cloud == null) {
+      _hitung(await _penyimpanan.ambilDraf(uid));
+      return;
+    }
 
     var berubah = false;
     try {
@@ -110,18 +111,22 @@ class SinkronState extends ChangeNotifier {
         await _penyimpanan.terapkanAnggaran(uid, data);
         berubah = true;
       }
+      // Draf diambil setelah data cloud diterapkan, supaya draf yang sudah
+      // kalah baru dari cloud tidak ikut terkirim. Draf yang ditolak cloud
+      // diganti saat versi terbarunya diterima dari Firestore.
+      final draf = await _penyimpanan.ambilDraf(uid);
       for (final t in draf.transaksi) {
-        await cloud.simpanTransaksi(uid, t);
+        if (!await cloud.simpanTransaksi(uid, t)) continue;
         await _penyimpanan.tandaiTransaksi(uid, t);
         berubah = true;
       }
-      for (final id in draf.dihapus) {
-        await cloud.hapusTransaksi(uid, id);
+      for (final MapEntry(key: id, value: waktu) in draf.dihapus.entries) {
+        if (!await cloud.hapusTransaksi(uid, id, waktu)) continue;
         await _penyimpanan.tandaiTerhapus(uid, id);
         berubah = true;
       }
       for (final a in draf.anggaran) {
-        await cloud.simpanAnggaran(uid, a);
+        if (!await cloud.simpanAnggaran(uid, a)) continue;
         await _penyimpanan.tandaiAnggaran(uid, a);
         berubah = true;
       }

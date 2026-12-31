@@ -6,8 +6,8 @@ Aplikasi Android untuk mencatat pemasukan dan pengeluaran mahasiswa, melihat ke 
 
 | Nama | NIM | Pembagian tugas |
 | --- | --- | --- |
-| Muhammad Farhan | 241011044 | (isi) |
-| Fikri Sujud | 241011028 | (isi) |
+| Muhammad Farhan | 241011044 |  |
+| Fikri Sujud | 241011028 |  |
 
 ## Fitur
 

@@ -15,6 +15,8 @@ class CloudFirestoreLayanan implements LayananCloud {
     _db.settings = const Settings(persistenceEnabled: false);
   }
 
+  static const _batasWaktu = Duration(seconds: 10);
+
   final FirebaseFirestore _db;
 
   CollectionReference<Map<String, dynamic>> _koleksi(String uid, String nama) =>
@@ -29,16 +31,42 @@ class CloudFirestoreLayanan implements LayananCloud {
       _pantau(_koleksi(uid, 'anggaran'), Anggaran.fromMap);
 
   @override
-  Future<void> simpanTransaksi(String uid, Transaksi t) =>
-      _jalankan(() => _koleksi(uid, 'transaksi').doc(t.id).set(t.toMap()));
+  Future<bool> simpanTransaksi(String uid, Transaksi t) => _tulis(
+    _koleksi(uid, 'transaksi').doc(t.id),
+    t.diperbaruiPada,
+    (trx, dokumen) => trx.set(dokumen, t.toMap()),
+  );
 
   @override
-  Future<void> hapusTransaksi(String uid, String id) =>
-      _jalankan(() => _koleksi(uid, 'transaksi').doc(id).delete());
+  Future<bool> hapusTransaksi(String uid, String id, DateTime dihapusPada) =>
+      _tulis(
+        _koleksi(uid, 'transaksi').doc(id),
+        dihapusPada,
+        (trx, dokumen) => trx.delete(dokumen),
+      );
 
   @override
-  Future<void> simpanAnggaran(String uid, Anggaran a) =>
-      _jalankan(() => _koleksi(uid, 'anggaran').doc(a.id).set(a.toMap()));
+  Future<bool> simpanAnggaran(String uid, Anggaran a) => _tulis(
+    _koleksi(uid, 'anggaran').doc(a.id),
+    a.diperbaruiPada,
+    (trx, dokumen) => trx.set(dokumen, a.toMap()),
+  );
+
+  /// Membandingkan waktu lalu menulis dalam satu transaksi Firestore, supaya
+  /// HP lain tidak bisa mengubah dokumen di antara kedua langkah itu.
+  Future<bool> _tulis(
+    DocumentReference<Map<String, dynamic>> dokumen,
+    DateTime waktu,
+    void Function(Transaction, DocumentReference<Map<String, dynamic>>) aksi,
+  ) => _jalankan(
+    () => _db.runTransaction((trx) async {
+      final cloud = (await trx.get(dokumen)).data();
+      final waktuCloud = (cloud?['diperbarui_pada'] as num?)?.toInt() ?? 0;
+      if (waktuCloud > waktu.millisecondsSinceEpoch) return false;
+      aksi(trx, dokumen);
+      return true;
+    }, timeout: _batasWaktu),
+  );
 
   Stream<List<T>> _pantau<T>(
     CollectionReference<Map<String, dynamic>> koleksi,
@@ -51,10 +79,10 @@ class CloudFirestoreLayanan implements LayananCloud {
       .map((s) => [for (final d in s.docs) baca(d.data())])
       .handleError((Object galat) => throw _terjemahkan(galat));
 
-  Future<void> _jalankan(Future<void> Function() aksi) async {
+  Future<T> _jalankan<T>(Future<T> Function() aksi) async {
     try {
-      // Saat offline, Firestore menunggu tanpa batas.
-      await aksi().timeout(const Duration(seconds: 10));
+      // Saat offline, Firestore bisa menunggu lama.
+      return await aksi().timeout(_batasWaktu);
     } catch (galat) {
       throw _terjemahkan(galat);
     }

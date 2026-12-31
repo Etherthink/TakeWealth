@@ -34,24 +34,41 @@ class CloudSementara implements LayananCloud {
   @override
   Stream<List<Anggaran>> pantauAnggaran(String uid) => _pantau(anggaran);
 
+  bool _kalahBaru(DateTime? cloud, DateTime hp) =>
+      cloud != null && cloud.isAfter(hp);
+
   @override
-  Future<void> simpanTransaksi(String uid, Transaksi t) async {
+  Future<bool> simpanTransaksi(String uid, Transaksi t) async {
     _periksa();
+    if (_kalahBaru(transaksi[t.id]?.diperbaruiPada, t.diperbaruiPada)) {
+      return false;
+    }
     transaksi[t.id] = t;
     kabarkan();
+    return true;
   }
 
   @override
-  Future<void> hapusTransaksi(String uid, String id) async {
+  Future<bool> hapusTransaksi(
+    String uid,
+    String id,
+    DateTime dihapusPada,
+  ) async {
     _periksa();
+    if (_kalahBaru(transaksi[id]?.diperbaruiPada, dihapusPada)) return false;
     transaksi.remove(id);
     kabarkan();
+    return true;
   }
 
   @override
-  Future<void> simpanAnggaran(String uid, Anggaran a) async {
+  Future<bool> simpanAnggaran(String uid, Anggaran a) async {
     _periksa();
+    if (_kalahBaru(anggaran[a.id]?.diperbaruiPada, a.diperbaruiPada)) {
+      return false;
+    }
     anggaran[a.id] = a;
     kabarkan();
+    return true;
   }
 }
